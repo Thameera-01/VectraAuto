@@ -1,5 +1,7 @@
 # VectraAuto
 
+[Live Storefront](https://vectra-auto.vercel.app) · [Admin Portal](https://vectra-auto.vercel.app/admin)
+
 Digital Innovation E-Commerce Platform for Automotive Parts & Accessories.
 
 VectraAuto is a modern, high-performance automotive parts e-commerce storefront built with Next.js App Router (Next.js 15), React 19, TypeScript, and Tailwind CSS. It features an interactive Year-Make-Model (YMM) vehicle fitment finder, real-time inventory management, persistent cart management, simulated checkout with Cash on Delivery & Card support, an administrative dashboard, and serverless-compatible JSON-backed atomic storage.
