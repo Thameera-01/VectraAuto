@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, CheckCircle2, Package, ShieldCheck, SlidersHorizontal, Tag } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Package } from "lucide-react";
 import { AddToCartButton } from "@/components/cart/add-to-cart-button";
 import { ProductGallery } from "@/components/catalog/product-gallery";
 import { CompatibilityBadge } from "@/components/fitment/compatibility-badge";
@@ -67,28 +67,21 @@ export default async function ProductDetailPage({
           <ProductGallery images={p.images} productName={p.name} />
         </Reveal>
         <Reveal delay={0.06}>
-          <div className="detail-eyebrow">
-            <span className="detail-category-badge">
-              <Tag size={12} aria-hidden="true" />
-              <span>{p.category.name}</span>
-            </span>
-          </div>
-
           <h1 className="detail-title">{p.name}</h1>
           <p className="detail-copy" style={{ marginTop: 12 }}>{p.shortDescription}</p>
 
           <div className="detail-price-box">
             <p className="detail-price">{formatLkr(p.priceCents)}</p>
-            <span className="detail-vat-badge">All taxes included · Cash on Delivery ready</span>
           </div>
 
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 16 }}>
-            <CompatibilityBadge compatibility={p.compatibility} />
+            {p.compatibility === "compatible" ? (
+              <CompatibilityBadge compatibility={p.compatibility} />
+            ) : null}
             <span className="badge badge-neutral">
               <Package size={12} aria-hidden="true" />
               {p.availability === "available" ? "In stock" : "Out of stock"}
             </span>
-            <span className="badge badge-neutral">SKU {p.sku}</span>
           </div>
 
           <div className="buy-box">
@@ -118,9 +111,6 @@ export default async function ProductDetailPage({
 
           <div className="detail-section-block">
             <div className="detail-section-header">
-              <div className="detail-section-icon" aria-hidden="true">
-                <SlidersHorizontal size={16} />
-              </div>
               <h2 className="detail-section-title">Part Specifications & Details</h2>
             </div>
             <p className="detail-copy">{p.description}</p>
@@ -136,9 +126,6 @@ export default async function ProductDetailPage({
 
           <div className="detail-section-block">
             <div className="detail-section-header">
-              <div className="detail-section-icon" aria-hidden="true">
-                <ShieldCheck size={16} />
-              </div>
               <h2 className="detail-section-title">Vehicle Fitment & Compatibility</h2>
             </div>
             <p className="detail-copy">{p.fitmentSummary}</p>

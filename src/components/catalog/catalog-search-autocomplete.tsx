@@ -353,8 +353,6 @@ export function CatalogSearchAutocomplete({
                       {highlightMatch(item.name, value)}
                     </div>
                     <div className="search-autocomplete-meta">
-                      <span>{item.sku}</span>
-                      <span>·</span>
                       <strong>{item.priceFormatted}</strong>
                     </div>
                   </div>
