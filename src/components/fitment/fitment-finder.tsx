@@ -123,13 +123,6 @@ export function FitmentFinder({
 
       <div className="fitment-header">
         <h2 id="fitment-heading" className="panel-title">{title}</h2>
-
-        {vehicle ? (
-          <div className="fitment-active-chip">
-            <span className="fitment-pulse-dot" aria-hidden="true" />
-            <span className="truncate">Active: <strong>{vehicle.displayName}</strong></span>
-          </div>
-        ) : null}
       </div>
 
       <div className="fitment-grid">

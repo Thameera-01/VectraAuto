@@ -4,6 +4,7 @@ import { CartProvider } from "@/components/cart/cart-provider";
 import { CartValidationBridge } from "@/components/cart/cart-validation-bridge";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
+import { Snowfall } from "@/components/ui/snowfall";
 import { VehicleSync } from "@/components/fitment/vehicle-sync";
 import { loadCatalogSeed } from "@/server/catalog/seed";
 
@@ -46,6 +47,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <div className="site-shell">
             <VehicleSync vehicles={catalog.vehicles} />
             <CartValidationBridge />
+            <Snowfall />
             <SiteHeader />
             <main id="main-content" className="motion-page">
               {children}
