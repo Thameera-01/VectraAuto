@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { X } from "lucide-react";
 import { ProductGrid } from "@/components/catalog/product-grid";
+import {
+  CatalogSearchAutocomplete,
+  type SearchSuggestionItem,
+} from "@/components/catalog/catalog-search-autocomplete";
 import { EmptyState } from "@/components/catalog/empty-state";
 import { FitmentFinder } from "@/components/fitment/fitment-finder";
+import { formatLkr } from "@/lib/money";
 import { buildVehicleQuery, resolveVehicleFromParams } from "@/server/catalog/fitment";
 import {
   getCategoryBySlug,
@@ -21,28 +26,6 @@ type SearchParams = Record<string, string | string[] | undefined>;
 
 function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
-}
-
-function CatalogSearchHiddenFields({
-  categorySlug,
-  vehicleParams,
-  compatibleOnly,
-}: {
-  categorySlug?: string;
-  vehicleParams: URLSearchParams;
-  compatibleOnly: boolean;
-}) {
-  return (
-    <>
-      {categorySlug ? <input type="hidden" name="category" value={categorySlug} /> : null}
-      {vehicleParams.get("make") ? <input type="hidden" name="make" value={vehicleParams.get("make") ?? ""} /> : null}
-      {vehicleParams.get("model") ? <input type="hidden" name="model" value={vehicleParams.get("model") ?? ""} /> : null}
-      {vehicleParams.get("year") ? <input type="hidden" name="year" value={vehicleParams.get("year") ?? ""} /> : null}
-      {vehicleParams.get("engine") ? <input type="hidden" name="engine" value={vehicleParams.get("engine") ?? ""} /> : null}
-      {vehicleParams.get("variant") ? <input type="hidden" name="variant" value={vehicleParams.get("variant") ?? ""} /> : null}
-      {compatibleOnly ? <input type="hidden" name="compatible" value="1" /> : null}
-    </>
-  );
 }
 
 export default async function ProductsPage({
@@ -72,6 +55,28 @@ export default async function ProductsPage({
           compatibleOnly,
         });
   const categories = [...catalog.categories].sort((a, b) => a.sortOrder - b.sortOrder);
+  const searchItems: SearchSuggestionItem[] = catalog.products
+    .filter((product) => product.status === "active")
+    .map((product) => ({
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      sku: product.sku,
+      partNumber: product.partNumber,
+      shortDescription: product.shortDescription,
+      priceFormatted: formatLkr(product.priceCents),
+      imagePath: product.images[0]?.path ?? "/products/placeholder.svg",
+      imageAlt: product.images[0]?.alt ?? product.name,
+    }));
+  const searchFilters = {
+    categorySlug,
+    make: vehicleParams.get("make") ?? undefined,
+    model: vehicleParams.get("model") ?? undefined,
+    year: vehicleParams.get("year") ?? undefined,
+    engine: vehicleParams.get("engine") ?? undefined,
+    variant: vehicleParams.get("variant") ?? undefined,
+    compatibleOnly,
+  };
 
   function categoryHref(slug?: string): string {
     const next = new URLSearchParams();
@@ -89,6 +94,15 @@ export default async function ProductsPage({
     if (query) next.set("q", query);
     vehicleParams.forEach((value, key) => next.set(key, value));
     if (!compatibleOnly) next.set("compatible", "1");
+    const value = next.toString();
+    return value ? `/products?${value}` : "/products";
+  }
+
+  function clearSearchHref(): string {
+    const next = new URLSearchParams();
+    if (categorySlug) next.set("category", categorySlug);
+    vehicleParams.forEach((value, key) => next.set(key, value));
+    if (compatibleOnly) next.set("compatible", "1");
     const value = next.toString();
     return value ? `/products?${value}` : "/products";
   }
@@ -126,27 +140,16 @@ export default async function ProductsPage({
       </section>
 
       <div className="catalog-layout" style={{ paddingBottom: 52 }}>
-        <aside>
+        <aside className="catalog-sidebar">
           <div className="panel filter-panel" aria-label="Catalog filters">
-            <form className="sidebar-search-form" action="/products" method="get" role="search">
-              <CatalogSearchHiddenFields
-                categorySlug={categorySlug}
-                vehicleParams={vehicleParams}
-                compatibleOnly={compatibleOnly}
-              />
-              <label className="sr-only" htmlFor="sidebar-catalog-search">Search parts</label>
-              <input
-                id="sidebar-catalog-search"
-                className="sidebar-search-input"
-                type="search"
-                name="q"
-                defaultValue={query}
-                placeholder="Search parts or SKU..."
-              />
-              <button className="sidebar-search-btn" type="submit" aria-label="Search parts">
-                <Search size={15} aria-hidden="true" />
-              </button>
-            </form>
+            <CatalogSearchAutocomplete
+              items={searchItems}
+              initialQuery={query}
+              filters={searchFilters}
+              variant="sidebar"
+              inputId="sidebar-catalog-search"
+              placeholder="Search parts or SKU..."
+            />
             <h2>Browse</h2>
             <div className="filter-group">
               <Link
@@ -188,39 +191,43 @@ export default async function ProductsPage({
 
         <section aria-label="Products">
           <div className="catalog-toolbar">
-            <form className="search-form" action="/products" method="get" role="search">
-              <CatalogSearchHiddenFields
-                categorySlug={categorySlug}
-                vehicleParams={vehicleParams}
-                compatibleOnly={compatibleOnly}
-              />
-              <label className="sr-only" htmlFor="catalog-search">Search parts</label>
-              <input
-                id="catalog-search"
-                className="input"
-                type="search"
-                name="q"
-                defaultValue={query}
-                placeholder="Search name or SKU"
-              />
-              <button className="button button-primary" type="submit">
-                <Search size={16} aria-hidden="true" />
-                Search
-              </button>
-            </form>
+            <CatalogSearchAutocomplete
+              items={searchItems}
+              initialQuery={query}
+              filters={searchFilters}
+              variant="toolbar"
+              inputId="catalog-search"
+              placeholder="Search name or SKU"
+            />
           </div>
 
-          {vehicle ? (
+          {vehicle || query.trim() ? (
             <div className="catalog-toolbar" style={{ marginBottom: 14 }}>
-              <Link
-                className={`button button-sm ${compatibleOnly ? "button-primary" : "button-secondary"}`}
-                href={compatibleHref()}
-                scroll={false}
-                prefetch={true}
-              >
-                {compatibleOnly ? "Showing compatible only" : "Show compatible only"}
-              </Link>
-              <Link className="link-arrow" href="/products">
+              <div className="flex flex-wrap items-center gap-2">
+                {vehicle ? (
+                  <Link
+                    className={`button button-sm ${compatibleOnly ? "button-primary" : "button-secondary"}`}
+                    href={compatibleHref()}
+                    scroll={false}
+                    prefetch={true}
+                  >
+                    {compatibleOnly ? "Showing compatible only" : "Show compatible only"}
+                  </Link>
+                ) : null}
+                {query.trim() ? (
+                  <Link
+                    className="active-search-chip"
+                    href={clearSearchHref()}
+                    scroll={false}
+                    prefetch={true}
+                    aria-label={`Cancel search for ${query.trim()} and show all products`}
+                  >
+                    <span>Search: &ldquo;{query.trim()}&rdquo;</span>
+                    <X size={14} aria-hidden="true" />
+                  </Link>
+                ) : null}
+              </div>
+              <Link className="link-arrow" href="/products" scroll={false}>
                 Clear filters
               </Link>
             </div>
