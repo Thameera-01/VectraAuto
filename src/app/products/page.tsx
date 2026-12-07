@@ -23,6 +23,28 @@ function first(value: string | string[] | undefined): string | undefined {
   return Array.isArray(value) ? value[0] : value;
 }
 
+function CatalogSearchHiddenFields({
+  categorySlug,
+  vehicleParams,
+  compatibleOnly,
+}: {
+  categorySlug?: string;
+  vehicleParams: URLSearchParams;
+  compatibleOnly: boolean;
+}) {
+  return (
+    <>
+      {categorySlug ? <input type="hidden" name="category" value={categorySlug} /> : null}
+      {vehicleParams.get("make") ? <input type="hidden" name="make" value={vehicleParams.get("make") ?? ""} /> : null}
+      {vehicleParams.get("model") ? <input type="hidden" name="model" value={vehicleParams.get("model") ?? ""} /> : null}
+      {vehicleParams.get("year") ? <input type="hidden" name="year" value={vehicleParams.get("year") ?? ""} /> : null}
+      {vehicleParams.get("engine") ? <input type="hidden" name="engine" value={vehicleParams.get("engine") ?? ""} /> : null}
+      {vehicleParams.get("variant") ? <input type="hidden" name="variant" value={vehicleParams.get("variant") ?? ""} /> : null}
+      {compatibleOnly ? <input type="hidden" name="compatible" value="1" /> : null}
+    </>
+  );
+}
+
 export default async function ProductsPage({
   searchParams,
 }: {
@@ -106,6 +128,25 @@ export default async function ProductsPage({
       <div className="catalog-layout" style={{ paddingBottom: 52 }}>
         <aside>
           <div className="panel filter-panel" aria-label="Catalog filters">
+            <form className="sidebar-search-form" action="/products" method="get" role="search">
+              <CatalogSearchHiddenFields
+                categorySlug={categorySlug}
+                vehicleParams={vehicleParams}
+                compatibleOnly={compatibleOnly}
+              />
+              <label className="sr-only" htmlFor="sidebar-catalog-search">Search parts</label>
+              <input
+                id="sidebar-catalog-search"
+                className="sidebar-search-input"
+                type="search"
+                name="q"
+                defaultValue={query}
+                placeholder="Search parts or SKU..."
+              />
+              <button className="sidebar-search-btn" type="submit" aria-label="Search parts">
+                <Search size={15} aria-hidden="true" />
+              </button>
+            </form>
             <h2>Browse</h2>
             <div className="filter-group">
               <Link
@@ -148,13 +189,11 @@ export default async function ProductsPage({
         <section aria-label="Products">
           <div className="catalog-toolbar">
             <form className="search-form" action="/products" method="get" role="search">
-              {categorySlug ? <input type="hidden" name="category" value={categorySlug} /> : null}
-              {vehicleParams.get("make") ? <input type="hidden" name="make" value={vehicleParams.get("make") ?? ""} /> : null}
-              {vehicleParams.get("model") ? <input type="hidden" name="model" value={vehicleParams.get("model") ?? ""} /> : null}
-              {vehicleParams.get("year") ? <input type="hidden" name="year" value={vehicleParams.get("year") ?? ""} /> : null}
-              {vehicleParams.get("engine") ? <input type="hidden" name="engine" value={vehicleParams.get("engine") ?? ""} /> : null}
-              {vehicleParams.get("variant") ? <input type="hidden" name="variant" value={vehicleParams.get("variant") ?? ""} /> : null}
-              {compatibleOnly ? <input type="hidden" name="compatible" value="1" /> : null}
+              <CatalogSearchHiddenFields
+                categorySlug={categorySlug}
+                vehicleParams={vehicleParams}
+                compatibleOnly={compatibleOnly}
+              />
               <label className="sr-only" htmlFor="catalog-search">Search parts</label>
               <input
                 id="catalog-search"

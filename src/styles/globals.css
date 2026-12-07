@@ -1216,6 +1216,68 @@ img {
   padding: 20px;
 }
 
+.sidebar-search-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 12px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-muted);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+
+.sidebar-search-form:focus-within {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: 0 0 0 3px rgba(217, 35, 46, 0.12);
+}
+
+.sidebar-search-input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.4;
+  padding: 6px 0;
+}
+
+.sidebar-search-input::placeholder {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.sidebar-search-input:focus {
+  outline: none;
+}
+
+.sidebar-search-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 9px;
+  background: var(--accent);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background-color 160ms ease, transform 120ms ease;
+}
+
+.sidebar-search-btn:hover {
+  background: var(--accent-strong);
+}
+
+.sidebar-search-btn:active {
+  transform: scale(0.96);
+}
+
 .filter-panel h2 {
   margin: 0 0 16px;
   font-size: 1rem;
